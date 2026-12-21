@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taekwondo Theory Trainer</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#dcdad4;--acc:#b3261e;--accInk:#fff;--ok:#1e7a3c;--okBg:#e3f3e8;--bad:#b3261e;--badBg:#fbe6e4;--chip:#eceae4}
+@media (prefers-color-scheme:dark){:root{--bg:#161618;--card:#212124;--ink:#ececee;--mute:#9a9aa0;--line:#3a3a3f;--acc:#e0524a;--accInk:#161618;--ok:#5fcf86;--okBg:#183a25;--bad:#ff8a82;--badBg:#40201d;--chip:#2e2e32}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--card)}
+header h1{font-size:18px;margin:0}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:0;padding:8px 12px;border-radius:8px;color:var(--mute);font:inherit;cursor:pointer}
+nav button.on{background:var(--chip);color:var(--ink);font-weight:600}
+main{max-width:760px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+label{display:block;font-size:13px;color:var(--mute);margin:14px 0 4px}
+select,input[type=text],input[type=number],textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;min-height:340px}
+input[type=range]{width:100%}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+button.p,button.s{font:inherit;border-radius:10px;padding:11px 18px;cursor:pointer;border:1px solid var(--line)}
+button.p{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:600}
+button.s{background:var(--card);color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+.tag{display:inline-block;background:var(--chip);color:var(--mute);border-radius:999px;padding:2px 10px;font-size:12px;margin-right:6px}
+.prompt{font-size:26px;font-weight:600;margin:14px 0 4px;line-height:1.3}
+.hangul{font-size:22px;color:var(--mute);margin-bottom:8px}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.ok{background:var(--okBg);border-color:var(--ok)}.opt.bad{background:var(--badBg);border-color:var(--bad)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px}.fb.ok{background:var(--okBg);color:var(--ok)}.fb.bad{background:var(--badBg);color:var(--bad)}
+.fb b{color:var(--ink)}
+.bar{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;margin:6px 0 2px}.bar>i{display:block;height:100%;background:var(--acc)}
+.bar.g>i{background:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500}
+.spk{background:none;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:16px;padding:2px 8px;color:var(--ink)}
+.flash{min-height:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;user-select:none}
+.mute{color:var(--mute);font-size:14px}.err{color:var(--bad);font-size:13px}
+.warn{background:var(--badBg);color:var(--bad);padding:10px 14px;border-radius:10px;margin-bottom:16px;font-size:14px}
+.big{font-size:44px;font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>🥋 Taekwondo Theory Trainer</h1>
+<nav id="nav"></nav></header>
+<main id="app"></main>
+
+<!-- ============ SYLLABUS DATA (replaced by the real TAGB syllabus) ============ -->
+<script id="syllabus-data" type="text/plain">
+// TAGB theory syllabus - Steve's trainer
+// Format:  ## Grade (lowest first)  /  ### Category  /  Korean | English | Hangul(optional)  /  Q: Question | Answer
+// Use "/" between alternative accepted spellings or answers. The first one is shown in multiple choice.
+// Lines starting // are notes and are ignored by the app.
+//
+// 10th Kup sources: official TAGB book pp.16-19 (authoritative), Grading Information (rev. 2024), tick sheet (rev. 2002).
+// Where sources disagree the book is used. Items the book does not cover come from the 2024 sheet, then the tick sheet.
+// Hangul was added by Claude for audio and is NOT from your books - please sanity-check it.
+// Tenet explanations are written by Claude from general Tae Kwon-Do teaching - compare with book p.11 when available.
+
+## 10th Kup (White Belt)
+
+### Tenets and meaning
+Q: What are the five tenets of Tae Kwon-Do? | Courtesy, Integrity, Perseverance, Self Control, Indomitable Spirit
+Q: What does the tenet Courtesy mean? | To be polite and show respect to others - instructors, seniors, fellow students and everyone you meet - with good manners in and out of the dojang
+Q: What does the tenet Integrity mean? | To be honest and have strong moral principles - knowing right from wrong and doing what is right, even when nobody is watching
+Q: What does the tenet Perseverance mean? | To keep going and not give up when something is hard - patience and sustained effort are how goals, and each new grade, are achieved
+Q: What does the tenet Self Control mean? | To control your body, temper and emotions, both in training and in daily life - techniques are never used carelessly or in anger
+Q: What does the tenet Indomitable Spirit mean? | Courage and determination that cannot be beaten - standing up for what is right and never giving in, whatever the odds
+Q: What is the meaning of the colour white? | Innocence - a beginner who has no knowledge of Tae Kwon-Do
+Q: In which country did Tae Kwon-Do originate? | South Korea
+// Book p.16: Tae = Foot, Kwon = Hand, Do = Way or Art. (The 2024 sheet shortens this to "Foot Fist Art".)
+Q: What do the words Tae, Kwon and Do mean? | Tae = Foot, Kwon = Hand, Do = Way or Art
+Tae | Foot
+Kwon | Hand
+Do | Way or Art
+
+### Sections of the body
+Nopunde | High section | 높은데
+Kaunde | Middle section | 가운데
+Najunde | Low section | 낮은데
+Q: Name the three sections of the body in Korean. | Nopunde (High), Kaunde (Middle), Najunde (Low)
+
+### General terms
+Dojang | Training hall | 도장
+Dobok | Training suit | 도복
+Sabum | Instructor | 사범
+Ti | Belt | 띠
+Sogi | Stance | 서기
+Makgi | Block | 막기
+Jirugi | Punch | 지르기
+Baro | Obverse | 바로
+Bandae | Reverse | 반대
+
+### Stances
+Charyot Sogi | Attention Stance
+Annun Sogi | Sitting Stance
+Narani Chunbi Sogi | Parallel Ready Stance
+Gunnun Sogi | Walking Stance
+// Walking Ready Stance is in the book (p.17) and rising kick notes, not on the grading info list.
+Gunnun Junbi Sogi | Walking Ready Stance
+Q: What width should a walking stance be? | One shoulder width
+Q: What length should a walking stance be? | One and a half shoulder widths
+Q: How wide is the sitting stance? | One and a half shoulder widths wide, between the big toes
+Q: What is the weight distribution in the sitting and walking stances? | 50 - 50
+Q: How wide is the walking ready stance? | One shoulder width wide, between the centre of the insteps
+
+### Techniques
+An Palmok | Inner forearm | 안팔목
+Bakat Palmok | Outer forearm | 바깥팔목
+// Word order follows the book captions (p.18).
+An Palmok Kaunde Makgi | Middle section inner forearm block
+Bakat Palmok Najunde Makgi | Low section outer forearm block
+Ap Joomuk | Forefist | 앞주먹
+Ap Joomuk Jirugi | Forefist punch
+Kaunde Ap Joomuk Jirugi | Middle section forefist punch
+Ap Joomuk Baro Jirugi | Forefist obverse punch
+// Book p.19 only gives Baro Jirugi / Bandae Jirugi; the forefist forms below follow the 2024 grading sheet.
+Ap Joomuk Bandae Jirugi | Forefist reverse punch
+Ap Cha Olligi | Rising kick / Front rising kick
+Saju Jirugi | 4 directional punch / Four directional punching
+Q: In walking stance, is an obverse technique performed on the same side as the forward leg or the backward leg? | Forward leg
+Q: In walking stance, is a reverse technique performed on the same side as the forward leg or the backward leg? | Backward leg
+// The two blocking-arm questions below are from the 2002 tick sheet only (not in the book) - check with your instructor.
+Q: Where does the blocking arm come from, and which way round is the hand at the ear, for an outer forearm block? | From the inside, nearest the ear, palm inward, knuckles outward
+Q: Where does the blocking arm come from, and which way round is the hand at the ear, for an inner forearm block? | From the outside, the reaction force arm furthest from the ear, palm outward, knuckles inward
+Q: What is the purpose of the rising kick? | A training kick that develops the muscles used in a wide range of kicks, and improves hip mobility and flexibility
+Q: Which stance is the rising kick begun in, and what should the rising leg do? | Begin in walking ready stance; keep the rising leg straight throughout, then return to walking stance after the kick
+
+### Commands
+Charyot | Attention | 차렷
+Kyong-ye | Bow | 경례
+Chunbi | Ready | 준비
+Si Jak | Start | 시작
+Goman | Stop | 그만
+// Tick sheet spells this "Barrol".
+Barrol | Return to ready stance
+
+### Counting
+Hanna | One | 하나
+Dool | Two | 둘
+Seth | Three | 셋
+Neth | Four | 넷
+Dasaul | Five | 다섯
+Yosaul | Six | 여섯
+Ilgop | Seven | 일곱
+Yodoll | Eight | 여덟
+Ahop | Nine | 아홉
+Yoll | Ten | 열
+</script>
+
+<script>
+/* ===================== Core data ===================== */
+const LS_SYL='tkd_syllabus_v1', LS_PROG='tkd_progress_v1', LS_SET='tkd_settings_v1';
+let sylText='', grades=[], allQs=[], parseErrors=[], prog={}, settings={}, view='setup', session=null;
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36);}
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function parseSyllabus(text){
+  const g=[],errors=[];let cg=null,cat='General';
+  text.split(/\r?\n/).forEach((raw,i)=>{
+    const line=raw.trim();
+    if(!line||line.startsWith('//'))return;
+    if(line.startsWith('###')){cat=line.replace(/^#+/,'').trim()||'General';return;}
+    if(line.startsWith('#')){cg={name:line.replace(/^#+/,'').trim(),items:[]};g.push(cg);cat='General';return;}
+    if(!cg){errors.push(`Line ${i+1}: item before any "## Grade" heading`);return;}
+    let type='term',body=line;
+    if(/^q:/i.test(line)){type='qa';body=line.slice(2).trim();}
+    const p=body.split('|').map(s=>s.trim());
+    if(p.length<2||!p[0]||!p[1]){errors.push(`Line ${i+1}: expected "a | b" -> ${line.slice(0,50)}`);return;}
+    if(type==='qa')cg.items.push({type,cat,a:p[0],b:p.slice(1).join(' | '),h:''});
+    else cg.items.push({type,cat,a:p[0],b:p[1],h:p[2]||''});
+  });
+  return {grades:g,errors};
+}
+function buildQs(){
+  allQs=[];
+  grades.forEach((gr,gi)=>gr.items.forEach(it=>{
+    const id=hash(gr.name+'|'+it.cat+'|'+it.type+'|'+it.a);
+    if(it.type==='term'){
+      allQs.push({key:id+'k',g:gi,cat:it.cat,type:'term',dir:'k2e',it});
+      allQs.push({key:id+'e',g:gi,cat:it.cat,type:'term',dir:'e2k',it});
+    }else allQs.push({key:id+'q',g:gi,cat:it.cat,type:'qa',dir:'qa',it});
+  }));
+}
+function loadAll(){
+  sylText=lsGet(LS_SYL)||document.getElementById('syllabus-data').textContent;
+  const r=parseSyllabus(sylText);grades=r.grades;parseErrors=r.errors;buildQs();
+  try{prog=JSON.parse(lsGet(LS_PROG)||'{}');}catch(e){prog={};}
+  try{settings=JSON.parse(lsGet(LS_SET)||'{}');}catch(e){settings={};}
+  settings=Object.assign({g:Math.max(0,grades.length-1),count:20,mode:'mix',dirs:'both',rev:null,cats:null,audio:false},settings);
+  if(settings.g>=grades.length)settings.g=Math.max(0,grades.length-1);
+}
+const saveProg=()=>lsSet(LS_PROG,JSON.stringify(prog));
+const saveSet=()=>lsSet(LS_SET,JSON.stringify(settings));
+const isDan=gi=>grades[gi]&&/dan|degree/i.test(grades[gi].name);
+const defaultRev=gi=>(isDan(gi)&&gi>0)?35:0;
+const curRev=()=>settings.rev==null?defaultRev(settings.g):settings.rev;
+
+/* ===================== Answer helpers ===================== */
+function first(s){const a=alts(s);return a[0]||s;}
+function qPrompt(q){if(q.type==='qa')return q.it.a;return first(q.dir==='e2k'?q.it.b:q.it.a);}
+function qAnswer(q){return q.dir==='e2k'?q.it.a:q.it.b;}
+function dispAnswer(q){return q.type==='qa'?qAnswer(q):first(qAnswer(q));}
+function norm(s){return s.toLowerCase().replace(/[\u00e0-\u00ff]/g,c=>c.normalize('NFD')[0]).replace(/[^a-z0-9\u3131-\uD79D]/g,'');}
+function alts(ans){
+  const out=[];
+  ans.split(/\s*(?:\/|;)\s*/).forEach(a=>{out.push(a);const s=a.replace(/\(.*?\)/g,'').trim();if(s&&s!==a)out.push(s);});
+  return out.filter(Boolean);
+}
+function lev(a,b){
+  const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  let prev=Array.from({length:n+1},(_,i)=>i);
+  for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur;}
+  return prev[n];
+}
+function checkTyped(input,answer){
+  const n=norm(input);if(!n)return {ok:false};
+  let close=false;
+  for(const a of alts(answer)){
+    const na=norm(a);if(!na)continue;
+    if(n===na)return {ok:true};
+    const tol=na.length<=4?0:na.length<=8?1:2;
+    if(lev(n,na)<=tol)close=true;
+  }
+  return close?{ok:true,close:true}:{ok:false};
+}
+
+/* ===================== Question selection ===================== */
+const BOX_W=[6,4,2,1,.5];
+function weight(q){const s=prog[q.key];return s?BOX_W[Math.min(5,Math.max(1,s.box))-1]:5;}
+function dirOK(q){return q.type==='qa'||settings.dirs==='both'||settings.dirs===q.dir;}
+function focusPool(g,catsOn){return allQs.filter(q=>q.g===g&&dirOK(q)&&(!catsOn||catsOn.includes(q.cat)));}
+function earlierPool(g){return allQs.filter(q=>q.g<g&&dirOK(q));}
+function pickWeighted(arr,used){
+  let pool=arr.filter(q=>!used.has(q.key));if(!pool.length)pool=arr;
+  if(!pool.length)return null;
+  const ws=pool.map(weight);let r=Math.random()*ws.reduce((a,b)=>a+b,0);
+  for(let i=0;i<pool.length;i++){r-=ws[i];if(r<=0)return pool[i];}
+  return pool[pool.length-1];
+}
+function buildSession(n,rev,g,catsOn){
+  const f=focusPool(g,catsOn),e=earlierPool(g),used=new Set(),out=[];
+  if(!f.length&&!e.length)return [];
+  for(let i=0;i<n;i++){
+    const useE=e.length&&(!f.length||Math.random()*100<rev);
+    const q=pickWeighted(useE?e:f,used);if(!q)break;
+    used.add(q.key);out.push(q);
+  }
+  return out;
+}
+function distractors(q,n){
+  const field=q.dir==='e2k'?'a':'b',correct=qAnswer(q),bad=new Set(alts(correct).map(norm)),isQa=q.type==='qa';
+  const val=it=>isQa?it[field]:first(it[field]);
+  const ok=it=>it!==q.it&&it.type===q.it.type&&it[field]&&!bad.has(norm(val(it)))&&(!isQa||it[field].length<=70);
+  const t1=[],t2=[],t3=[];
+  grades.forEach((gr,gi)=>gr.items.forEach(it=>{
+    if(!ok(it))return;
+    if(gi===q.g&&it.cat===q.cat)t1.push(val(it));else if(gi===q.g)t2.push(val(it));else t3.push(val(it));
+  }));
+  const seen=new Set(),out=[];
+  for(const v of [...shuffle(t1),...shuffle(t2),...shuffle(t3)]){const k=norm(v);if(seen.has(k))continue;seen.add(k);out.push(v);if(out.length>=n)break;}
+  return out;
+}
+function makeQuestion(q,mode){
+  let kind;const d=distractors(q,3);
+  if(q.type==='qa'){
+    kind=(mode!=='type'&&d.length>=3&&dispAnswer(q).length<=70&&(mode==='mc'||Math.random()<.5))?'mc':'reveal';
+  }else{
+    kind=mode==='mc'?'mc':mode==='type'?'type':(Math.random()<.5?'mc':'type');
+    if(kind==='mc'&&d.length<1)kind='type';
+  }
+  return {q,kind,opts:kind==='mc'?shuffle([dispAnswer(q),...d]):null,answered:false,ok:null,given:'',close:false,revealed:false};
+}
+
+/* ===================== Progress ===================== */
+function record(q,ok){
+  const s=prog[q.key]||(prog[q.key]={box:0,right:0,wrong:0,last:0});
+  if(ok){s.right++;s.box=Math.min(5,Math.max(1,s.box)+(s.box?1:1));}
+  else{s.wrong++;s.box=1;}
+  s.last=Date.now();saveProg();
+}
+
+/* ===================== Audio ===================== */
+function speak(text){
+  if(!text||typeof speechSynthesis==='undefined')return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.lang='ko-KR';u.rate=.85;
+    const v=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));if(v)u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+const korText=q=>q.it.h||q.it.a;
+function spkBtn(q){return (q.type==='term')?` <button class="spk" onclick="speak(${esc(JSON.stringify(korText(q)))})" title="Hear it">🔊</button>`:'';}
+
+/* ===================== Views ===================== */
+function nav(){
+  const tabs=[['setup','Start'],['stats','Progress'],['data','Syllabus & data']];
+  $('#nav').innerHTML=tabs.map(([v,l])=>`<button class="${view===v||(v==='setup'&&['quiz','summary','flash'].includes(view))?'on':''}" onclick="go('${v}')">${l}</button>`).join('');
+}
+function go(v){view=v;render();}
+function render(){nav();({setup:rSetup,quiz:rQuiz,summary:rSummary,flash:rFlash,stats:rStats,data:rData}[view])();window.scrollTo(0,0);}
+
+function rSetup(){
+  const app=$('#app');
+  if(!grades.length){app.innerHTML=`<div class="card">No syllabus loaded. Open <b>Syllabus &amp; data</b> and paste one.</div>`;return;}
+  const g=settings.g,rev=curRev();
+  const cats=[...new Set(grades[g].items.map(i=>i.cat))];
+  const catsOn=settings.cats&&settings.cats.g===g?settings.cats.list:cats;
+  const f=focusPool(g,catsOn).length,e=earlierPool(g).length;
+  const sample=/placeholder/i.test(grades[0].name)?`<div class="warn">Placeholder syllabus loaded - this is just sample data for trying the app.</div>`:'';
+  app.innerHTML=`${sample}${parseErrors.length?`<div class="warn">${parseErrors.length} syllabus line(s) were skipped - see Syllabus &amp; data.</div>`:''}
+  <div class="card">
+   <label>Grade (the syllabus section to focus on)</label>
+   <select onchange="setG(this.value)">${grades.map((x,i)=>`<option value="${i}" ${i===g?'selected':''}>${esc(x.name)} (${x.items.length} items)</option>`).join('')}</select>
+   <label>Revision from earlier grades: <b>${rev}%</b> ${g===0?'(no earlier grades)':''}</label>
+   <input type="range" min="0" max="80" step="5" value="${rev}" ${g===0?'disabled':''} oninput="settings.rev=+this.value;saveSet();this.previousElementSibling.querySelector('b').textContent=this.value+'%'">
+   <label>Categories in the focus grade</label>
+   <div>${cats.map(c=>`<label style="display:inline-block;margin:0 14px 4px 0;color:var(--ink)"><input type="checkbox" ${catsOn.includes(c)?'checked':''} onchange="toggleCat(${JSON.stringify(c).replace(/"/g,'&quot;')},this.checked)"> ${esc(c)}</label>`).join('')}</div>
+   <div class="row">
+    <div><label>Questions</label><select onchange="settings.count=+this.value;saveSet()">${[10,20,40,100].map(n=>`<option ${settings.count===n?'selected':''}>${n}</option>`).join('')}</select></div>
+    <div><label>Answer style</label><select onchange="settings.mode=this.value;saveSet()">${[['mix','Mixed'],['mc','Multiple choice'],['type','Type the answer']].map(([v,l])=>`<option value="${v}" ${settings.mode===v?'selected':''}>${l}</option>`).join('')}</select></div>
+    <div><label>Terminology direction</label><select onchange="settings.dirs=this.value;saveSet();render()">${[['both','Both ways'],['k2e','Korean → English'],['e2k','English → Korean']].map(([v,l])=>`<option value="${v}" ${settings.dirs===v?'selected':''}>${l}</option>`).join('')}</select></div>
+   </div>
+   <label style="color:var(--ink)"><input type="checkbox" ${settings.audio?'checked':''} onchange="settings.audio=this.checked;saveSet()"> Speak Korean terms aloud automatically</label>
+   <p class="mute">Question pool: ${f} in focus grade${e?`, ${e} from earlier grades`:''}. Questions you get wrong come up more often.</p>
+   <div class="row" style="margin-top:8px"><button class="p" onclick="startQuiz()" ${f+e?'':'disabled'}>Start quiz</button><button class="s" onclick="startFlash()" ${f+e?'':'disabled'}>Flashcards</button></div>
+  </div>`;
+}
+function setG(v){settings.g=+v;settings.rev=null;settings.cats=null;saveSet();render();}
+function toggleCat(c,on){
+  const g=settings.g,all=[...new Set(grades[g].items.map(i=>i.cat))];
+  let list=settings.cats&&settings.cats.g===g?settings.cats.list.slice():all.slice();
+  list=on?[...new Set([...list,c])]:list.filter(x=>x!==c);
+  settings.cats={g,list};saveSet();render();
+}
+function catsOnNow(){const g=settings.g;return settings.cats&&settings.cats.g===g?settings.cats.list:null;}
+
+function startQuiz(qs){
+  qs=qs||buildSession(settings.count,curRev(),settings.g,catsOnNow());
+  if(!qs.length)return;
+  session={qs,i:0,results:[],cur:null};session.cur=makeQuestion(qs[0],settings.mode);
+  view='quiz';render();autoSpeak();
+}
+function autoSpeak(){const c=session.cur;if(settings.audio&&c.q.type==='term'&&c.q.dir==='k2e')speak(korText(c.q));}
+
+function rQuiz(){
+  const S=session,c=S.cur,q=c.q,pct=Math.round(S.i/S.qs.length*100);
+  const label=q.type==='qa'?'':q.dir==='k2e'?'What does this mean?':'What is the Korean term?';
+  const from=q.g<settings.g?`<span class="tag">Revision: ${esc(grades[q.g].name)}</span>`:`<span class="tag">${esc(grades[q.g].name)}</span>`;
+  let body='';
+  if(c.kind==='mc'){
+    body=`<div class="opts">${c.opts.map((o,i)=>{
+      let cls='';if(c.answered){if(norm(o)===norm(dispAnswer(q)))cls='ok';else if(i===c.pick)cls='bad';}
+      return `<button class="opt ${cls}" ${c.answered?'disabled':''} onclick="pick(${i})"><span class="mute">${i+1}.</span> ${esc(o)}</button>`;}).join('')}</div>`;
+  }else if(c.kind==='type'){
+    body=c.answered?'':`<div style="margin-top:16px" class="row"><input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer…" style="flex:3"><button class="p" onclick="submitTyped()" style="flex:1">Check</button></div>`;
+  }else{
+    body=c.revealed?'':`<div style="margin-top:16px"><button class="p" onclick="reveal()">Show answer</button></div>`;
+  }
+  let fb='';
+  if(c.answered){
+    const a=qAnswer(q)+(q.dir==='e2k'&&q.it.h?`  (${q.it.h})`:'');
+    fb=`<div class="fb ${c.ok?'ok':'bad'}">${c.ok?'✅ Correct'+(c.close?' (minor spelling difference accepted)':''):'❌ Not quite'}${c.kind==='type'&&c.given?` - you typed “${esc(c.given)}”`:''}<br>Answer: <b>${esc(a)}</b>${q.dir==='e2k'?spkBtn(q):''}</div>
+    <div style="margin-top:14px"><button class="p" onclick="nextQ()">${S.i+1>=S.qs.length?'Finish':'Next'} ↵</button></div>`;
+  }else if(c.revealed){
+    fb=`<div class="fb" style="background:var(--chip)">Answer: <b>${esc(qAnswer(q))}</b></div><div class="row" style="margin-top:14px"><button class="p" onclick="selfGrade(true)">1 · I knew it</button><button class="s" onclick="selfGrade(false)">2 · I didn't</button></div>`;
+  }
+  $('#app').innerHTML=`<div class="card"><div class="mute">Question ${S.i+1} of ${S.qs.length}</div><div class="bar"><i style="width:${pct}%"></i></div>
+    <div style="margin-top:10px">${from}<span class="tag">${esc(q.cat)}</span></div>
+    <div class="mute" style="margin-top:12px">${label}</div>
+    <div class="prompt">${esc(qPrompt(q))}${q.dir==='k2e'?spkBtn(q):''}</div>
+    ${q.dir==='k2e'&&q.it.h?`<div class="hangul">${esc(q.it.h)}</div>`:''}
+    ${body}${fb}</div>
+    <button class="s" onclick="if(confirm('End this quiz?')){go('setup')}">End quiz</button>`;
+  const inp=$('#ans');if(inp)inp.focus();
+}
+function finishAnswer(ok,given,close){
+  const c=session.cur;c.answered=true;c.ok=ok;c.given=given||'';c.close=!!close;
+  record(c.q,ok);session.results.push({q:c.q,ok,given});
+  if(settings.audio&&c.q.dir==='e2k'&&c.q.type==='term')speak(korText(c.q));
+  render();
+}
+function pick(i){const c=session.cur;if(c.answered)return;c.pick=i;finishAnswer(norm(c.opts[i])===norm(dispAnswer(c.q)),c.opts[i]);}
+function submitTyped(){
+  const c=session.cur;if(c.answered)return;const v=($('#ans')||{}).value||'';if(!v.trim())return;
+  const r=checkTyped(v,qAnswer(c.q));finishAnswer(r.ok,v,r.close);
+}
+function reveal(){session.cur.revealed=true;render();}
+function selfGrade(ok){const c=session.cur;c.revealed=false;finishAnswer(ok,'');}
+function nextQ(){
+  const S=session;S.i++;
+  if(S.i>=S.qs.length){view='summary';render();return;}
+  S.cur=makeQuestion(S.qs[S.i],settings.mode);render();autoSpeak();
+}
+
+function rSummary(){
+  const R=session.results,n=R.length,ok=R.filter(r=>r.ok).length,pct=n?Math.round(ok/n*100):0;
+  const missed=R.filter(r=>!r.ok);
+  $('#app').innerHTML=`<div class="card" style="text-align:center"><div class="mute">Quiz complete</div><div class="big">${ok} / ${n}</div><div class="bar ${pct>=70?'g':''}"><i style="width:${pct}%"></i></div><div class="mute">${pct}%</div></div>
+  ${missed.length?`<div class="card"><b>To revise (${missed.length})</b><table>${missed.map(r=>`<tr><td>${esc(qPrompt(r.q))}</td><td><b>${esc(qAnswer(r.q))}</b>${r.q.it.h&&r.q.type==='term'?` <span class="mute">${esc(r.q.it.h)}</span>`:''}</td></tr>`).join('')}</table></div>`:''}
+  <div class="row"><button class="p" onclick="startQuiz()">New quiz</button>${missed.length?`<button class="s" onclick="startQuiz(shuffle(session.results.filter(r=>!r.ok).map(r=>r.q)))">Retry missed</button>`:''}<button class="s" onclick="go('setup')">Back</button></div>`;
+}
+
+/* ---- flashcards ---- */
+function startFlash(){
+  const qs=buildSession(settings.count,curRev(),settings.g,catsOnNow());if(!qs.length)return;
+  session={qs,i:0,flipped:false,know:0};view='flash';render();
+}
+function rFlash(){
+  const S=session;
+  if(S.i>=S.qs.length){$('#app').innerHTML=`<div class="card" style="text-align:center"><div class="mute">Deck finished</div><div class="big">${S.know} / ${S.qs.length}</div><div class="mute">marked as known</div></div><div class="row"><button class="p" onclick="startFlash()">Another deck</button><button class="s" onclick="go('setup')">Back</button></div>`;return;}
+  const q=S.qs[S.i];
+  $('#app').innerHTML=`<div class="mute">Card ${S.i+1} of ${S.qs.length}</div><div class="bar"><i style="width:${Math.round(S.i/S.qs.length*100)}%"></i></div>
+   <div class="card flash" onclick="flip()"><div><span class="tag">${esc(grades[q.g].name)}</span><span class="tag">${esc(q.cat)}</span></div>
+   ${S.flipped?`<div class="mute" style="margin-top:14px">Answer</div><div class="prompt">${esc(qAnswer(q))}</div>${q.it.h&&q.type==='term'?`<div class="hangul">${esc(q.it.h)}</div>`:''}`
+   :`<div class="prompt">${esc(qPrompt(q))}</div>${q.dir==='k2e'&&q.it.h?`<div class="hangul">${esc(q.it.h)}</div>`:''}<div class="mute">click or press Space to flip</div>`}
+   </div>
+   ${q.type==='term'?`<div style="margin-bottom:12px"><button class="spk" onclick="speak(${esc(JSON.stringify(korText(q)))})">🔊 Hear it</button></div>`:''}
+   ${S.flipped?`<div class="row"><button class="p" onclick="flashMark(true)">Got it (→)</button><button class="s" onclick="flashMark(false)">Again (←)</button></div>`:''}
+   <p><button class="s" onclick="go('setup')">End deck</button></p>`;
+  if(settings.audio&&!S.flipped&&q.dir==='k2e'&&q.type==='term')speak(korText(q));
+}
+function flip(){session.flipped=!session.flipped;render();}
+function flashMark(ok){const S=session;record(S.qs[S.i],ok);if(ok)S.know++;S.i++;S.flipped=false;render();}
+
+/* ---- stats ---- */
+function rStats(){
+  if(!grades.length){$('#app').innerHTML='<div class="card">No syllabus loaded.</div>';return;}
+  const rows=grades.map((gr,gi)=>{
+    const qs=allQs.filter(q=>q.g===gi),seen=qs.filter(q=>prog[q.key]),mast=qs.filter(q=>prog[q.key]&&prog[q.key].box>=4);
+    let r=0,w=0;seen.forEach(q=>{r+=prog[q.key].right;w+=prog[q.key].wrong;});
+    return `<tr><td>${esc(gr.name)}</td><td>${qs.length}</td><td>${qs.length?Math.round(seen.length/qs.length*100):0}%</td><td>${qs.length?Math.round(mast.length/qs.length*100):0}%</td><td>${r+w?Math.round(r/(r+w)*100)+'%':'-'}</td></tr>`;
+  }).join('');
+  const g=settings.g,cats=[...new Set(grades[g].items.map(i=>i.cat))];
+  const catRows=cats.map(c=>{
+    const qs=allQs.filter(q=>q.g===g&&q.cat===c);let r=0,w=0,m=0;qs.forEach(q=>{const s=prog[q.key];if(s){r+=s.right;w+=s.wrong;if(s.box>=4)m++;}});
+    const acc=r+w?Math.round(r/(r+w)*100):null;
+    return `<tr><td>${esc(c)}</td><td>${qs.length}</td><td>${Math.round(m/qs.length*100)}%</td><td style="width:35%">${acc==null?'-':`<div class="bar ${acc>=70?'g':''}"><i style="width:${acc}%"></i></div>${acc}%`}</td></tr>`;
+  }).join('');
+  const weak=allQs.filter(q=>prog[q.key]&&prog[q.key].wrong>0).sort((a,b)=>(prog[b.key].wrong-prog[b.key].right*.5)-(prog[a.key].wrong-prog[a.key].right*.5)).slice(0,15);
+  $('#app').innerHTML=`<div class="card"><b>All grades</b><table><tr><th>Grade</th><th>Questions</th><th>Seen</th><th>Mastered</th><th>Accuracy</th></tr>${rows}</table><p class="mute">Mastered = answered correctly several times in a row.</p></div>
+  <div class="card"><b>${esc(grades[g].name)} by category</b><table><tr><th>Category</th><th>Qs</th><th>Mastered</th><th>Accuracy</th></tr>${catRows}</table></div>
+  <div class="card"><b>Your trickiest questions</b>${weak.length?`<table>${weak.map(q=>`<tr><td>${esc(qPrompt(q))}</td><td><b>${esc(qAnswer(q))}</b></td><td class="mute">✗${prog[q.key].wrong} ✓${prog[q.key].right}</td></tr>`).join('')}</table>`:'<p class="mute">Nothing yet - take a quiz first.</p>'}</div>`;
+}
+
+/* ---- data ---- */
+function rData(){
+  $('#app').innerHTML=`<div class="card"><b>Syllabus</b>
+  <p class="mute">Lowest grade first, highest last. <code>## Grade</code>, <code>### Category</code>, <code>Korean | English | Hangul(optional)</code>, <code>Q: Question | Answer</code>. Use <code>/</code> between alternative accepted answers. Lines starting <code>//</code> are comments.</p>
+  ${parseErrors.length?`<div class="err">${parseErrors.map(esc).join('<br>')}</div>`:''}
+  <textarea id="syl" spellcheck="false">${esc(sylText)}</textarea>
+  <div class="row" style="margin-top:12px"><button class="p" onclick="applySyl()">Save syllabus</button><button class="s" onclick="dl('syllabus.txt',$('#syl').value)">Download .txt</button><button class="s" onclick="$('#sylfile').click()">Load .txt…</button><button class="s" onclick="resetSyl()">Reset to built-in</button></div>
+  <input type="file" id="sylfile" accept=".txt,.md" style="display:none" onchange="loadFile(this,t=>{$('#syl').value=t})"></div>
+  <div class="card"><b>Progress backup</b><p class="mute">Progress lives in this browser. Export it to back up or move it to another device.</p>
+  <div class="row"><button class="s" onclick="dl('tkd-progress.json',JSON.stringify(prog))">Export progress</button><button class="s" onclick="$('#progfile').click()">Import progress…</button><button class="s" onclick="if(confirm('Erase all progress?')){prog={};saveProg();render()}">Reset progress</button></div>
+  <input type="file" id="progfile" accept=".json" style="display:none" onchange="loadFile(this,t=>{try{prog=JSON.parse(t);saveProg();alert('Progress imported');}catch(e){alert('Not a valid progress file')}})"></div>`;
+}
+function applySyl(){lsSet(LS_SYL,$('#syl').value);loadAll();settings.g=Math.min(settings.g,Math.max(0,grades.length-1));render();}
+function resetSyl(){if(!confirm('Discard your saved syllabus and use the built-in one?'))return;try{localStorage.removeItem(LS_SYL);}catch(e){}loadAll();render();}
+function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click();}
+function loadFile(inp,cb){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>cb(r.result);r.readAsText(f);}
+
+/* ---- keyboard ---- */
+document.addEventListener('keydown',e=>{
+  const typing=e.target&&e.target.tagName==='INPUT'&&e.target.type==='text';
+  if(view==='quiz'&&session){
+    const c=session.cur;
+    if(e.key==='Enter'){if(c.answered)nextQ();else if(c.kind==='type')submitTyped();else if(c.kind==='reveal'&&!c.revealed)reveal();return;}
+    if(typing)return;
+    if(c.kind==='mc'&&!c.answered&&/^[1-9]$/.test(e.key)&&c.opts[+e.key-1]!==undefined)pick(+e.key-1);
+    else if(c.revealed&&e.key==='1')selfGrade(true);else if(c.revealed&&e.key==='2')selfGrade(false);
+    else if(c.kind==='reveal'&&!c.revealed&&e.key===' ')reveal();
+  }else if(view==='flash'&&session){
+    if(e.key===' '){e.preventDefault();flip();}
+    else if(session.flipped&&e.key==='ArrowRight')flashMark(true);
+    else if(session.flipped&&e.key==='ArrowLeft')flashMark(false);
+  }
+});
+
+function init(){loadAll();render();}
+if(typeof window!=='undefined'&&!window.__TKD_TEST__)init();
+</script>
+</body>
+</html>
