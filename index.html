@@ -649,7 +649,7 @@ function rSetup(){
   app.innerHTML=`${sample}${parseErrors.length?`<div class="warn">${parseErrors.length} syllabus line(s) were skipped - see Syllabus &amp; data.</div>`:''}
   <div class="card">
    <label>Grade (the syllabus section to focus on)</label>
-   <select onchange="setG(this.value)">${grades.map((x,i)=>`<option value="${i}" ${i===g?'selected':''}>${esc(x.name)} (${x.items.length} items)</option>`).join('')}</select>
+   <select onchange="setG(this.value)">${grades.map((x,i)=>`<option value="${i}" ${i===g?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
    <label>Revision from earlier grades: <b>${rev}%</b> ${g===0?'(no earlier grades)':''}</label>
    <input type="range" min="0" max="80" step="5" value="${rev}" ${g===0?'disabled':''} oninput="settings.rev=+this.value;saveSet();this.previousElementSibling.querySelector('b').textContent=this.value+'%'">
    <label>Categories in the focus grade</label>
